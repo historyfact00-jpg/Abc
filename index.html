@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Takaincomexx</title>
+
+    <!-- Monetag Ads SDK -->
+    <script src='//libtl.com/sdk.js' data-zone='9727606' data-sdk='show_9727606'></script>
+
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        /* --- General Styling & Theme --- */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        :root {
+            --bg-color: #12121c; /* Dark background similar to Tap Swap */
+            --primary-color: #1a1a2e; /* Slightly lighter container background */
+            --accent-color: #f5b700; /* Gold/Yellow accent for branding */
+            --text-color: #ffffff;
+            --secondary-text-color: #a0a0b0;
+            --success-color: #00ff99;
+            --error-color: #ff4d4d;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* --- Main App Container --- */
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            max-width: 500px; /* Max width for better desktop view */
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--primary-color);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* --- Page Management --- */
+        .page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* --- UI Components --- */
+        .balance-display {
+            margin-bottom: 30px;
+        }
+
+        .balance-display h2 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            color: var(--secondary-text-color);
+            font-weight: 400;
+        }
+
+        .balance-display p {
+            margin: 0;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 40px;
+            background-color: var(--primary-color);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-item .label {
+            font-size: 14px;
+            color: var(--secondary-text-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .action-button {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            transition: all 0.2s ease;
+        }
+
+        .action-button:disabled {
+            background-color: #a0a0b0;
+            cursor: not-allowed;
+            transform: scale(1);
+            box-shadow: none;
+        }
+
+        .action-button:not(:disabled):active {
+            transform: scale(0.97);
+            box-shadow: 0 0 15px rgba(245, 183, 0, 0.5);
+        }
+        
+        .info-box {
+            background-color: var(--primary-color);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            margin-top: 0;
+            color: var(--accent-color);
+        }
+
+        .info-box p {
+            color: var(--secondary-text-color);
+            line-height: 1.6;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--secondary-text-color);
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .copy-button {
+            background-color: #333;
+            color: var(--accent-color);
+            padding: 10px 15px;
+            margin-left: -5px; /* Overlap with input */
+        }
+        
+        .referral-link-container {
+            display: flex;
+            width: 100%;
+        }
+
+        .referral-link-container input {
+            flex-grow: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .referral-link-container button {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            width: auto;
+        }
+
+
+        /* --- Bottom Navigation --- */
+        nav.bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--primary-color);
+            padding: 10px 0;
+            border-top: 1px solid #2a2a4a;
+        }
+
+        .nav-button {
+            background: none;
+            border: none;
+            color: var(--secondary-text-color);
+            font-size: 16px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: color 0.3s ease, background-color 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .nav-button.active {
+            color: var(--accent-color);
+            background-color: rgba(245, 183, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Takaincomexx</h1>
+        </header>
+
+        <main>
+            <!-- ====== HOME PAGE ====== -->
+            <div id="home-page" class="page active">
+                <div class="balance-display">
+                    <h2>Your Balance</h2>
+                    <p id="balance-display">$0.0000</p>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <span class="label">Total Referrals</span>
+                        <span class="value" id="total-referrals-display">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Total Earnings</span>
+                        <span class="value" id="total-earnings-display">$0.0000</span>
+                    </div>
+                </div>
+
+                <button id="earn-money-btn" class="action-button">💰 Earn Money</button>
+            </div>
+
+            <!-- ====== WITHDRAW PAGE ====== -->
+            <div id="withdraw-page" class="page">
+                <div class="info-box">
+                    <h3>Withdraw Funds</h3>
+                    <p>You can withdraw your earnings once your balance reaches the minimum threshold of $5.00.</p>
+                    <div class="balance-display" style="margin-top: 20px;">
+                        <h2>Current Balance</h2>
+                        <p id="withdraw-balance-display">$0.0000</p>
+                    </div>
+                </div>
+                <button id="withdraw-btn" class="action-button">Withdraw $5.00</button>
+            </div>
+
+            <!-- ====== REFERRAL PAGE ====== -->
+            <div id="referral-page" class="page">
+                <div class="info-box">
+                    <h3>Referral Program</h3>
+                    <p>Invite your friends to join Takaincomexx and earn <strong>$0.005</strong> for every friend that joins using your unique link. The more you refer, the more you earn!</p>
+                </div>
+                <div class="info-box">
+                    <h3>Your Referral Link</h3>
+                    <div class="referral-link-container">
+                        <input type="text" id="referral-link" value="Generating link..." readonly>
+                        <button id="copy-link-btn" class="action-button copy-button">Copy</button>
+                    </div>
+                </div>
+                 <div class="stats-container" style="margin-top: 20px;">
+                    <div class="stat-item">
+                        <span class="label">Your Referrals</span>
+                        <span class="value" id="referral-count-display">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Referral Earnings</span>
+                        <span class="value" id="referral-earnings-display">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-button active" data-page="home-page">Home</button>
+            <button class="nav-button" data-page="withdraw-page">Withdraw</button>
+            <button class="nav-button" data-page="referral-page">Referral</button>
+        </nav>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- SECTION: APP CONFIGURATION ---
+            const BOT_NAME = "Takaincomexx_bot";
+            const EARN_PER_AD = 0.0005;
+            const EARN_PER_REFERRAL = 0.005;
+            const MIN_WITHDRAWAL = 5.0;
+
+            // --- SECTION: TELEGRAM WEB APP INITIALIZATION ---
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+
+            // --- SECTION: STATE MANAGEMENT ---
+            let state = {
+                balance: 0.0,
+                referrals: 0,
+                referralProcessed: false // রেফারেল বোনাস একবারই দেওয়া নিশ্চিত করার জন্য
+            };
+            
+            // ব্যবহারকারীর আইডি নিন। লোকাল টেস্টিং এর জন্য 'default_user' ব্যবহার করা হয়েছে।
+            const userId = tg.initDataUnsafe?.user?.id || 'default_user';
+
+            // ব্যবহারকারী-ভিত্তিক ডাটা সেভ করার ফাংশন
+            const saveState = () => {
+                if (!userId) return;
+                localStorage.setItem(`takaincomexx_state_${userId}`, JSON.stringify(state));
+            };
+
+            // ব্যবহারকারী-ভিত্তিক ডাটা লোড করার ফাংশন
+            const loadState = () => {
+                if (!userId) return;
+                const savedState = localStorage.getItem(`takaincomexx_state_${userId}`);
+                if (savedState) {
+                    state = JSON.parse(savedState);
+                }
+                // ডাটা টাইপ ঠিক আছে কিনা তা নিশ্চিত করা
+                state.balance = Number(state.balance) || 0;
+                state.referrals = Number(state.referrals) || 0;
+                state.referralProcessed = state.referralProcessed || false;
+            };
+            
+            // --- SECTION: DOM ELEMENT REFERENCES ---
+            const pages = document.querySelectorAll('.page');
+            const navButtons = document.querySelectorAll('.nav-button');
+            
+            const balanceDisplay = document.getElementById('balance-display');
+            const totalReferralsDisplay = document.getElementById('total-referrals-display');
+            const totalEarningsDisplay = document.getElementById('total-earnings-display');
+            const earnMoneyBtn = document.getElementById('earn-money-btn');
+            
+            const withdrawBalanceDisplay = document.getElementById('withdraw-balance-display');
+            const withdrawBtn = document.getElementById('withdraw-btn');
+            
+            const referralLinkInput = document.getElementById('referral-link');
+            const copyLinkBtn = document.getElementById('copy-link-btn');
+            const referralCountDisplay = document.getElementById('referral-count-display');
+            const referralEarningsDisplay = document.getElementById('referral-earnings-display');
+
+
+            // --- SECTION: UI UPDATE FUNCTIONS ---
+            const updateUI = () => {
+                const totalEarnings = state.balance;
+                // **গুরুত্বপূর্ণ:** এখানে রেফারেল আর্নিং লোকাল স্টোরেজ থেকে দেখানো হচ্ছে।
+                // রিয়েল টাইমে এটি আপনার সার্ভার থেকে আসা উচিত।
+                const referralEarnings = state.referrals * EARN_PER_REFERRAL;
+                
+                balanceDisplay.textContent = `$${state.balance.toFixed(4)}`;
+                totalEarningsDisplay.textContent = `$${totalEarnings.toFixed(4)}`;
+                withdrawBalanceDisplay.textContent = `$${state.balance.toFixed(4)}`;
+                referralEarningsDisplay.textContent = `$${referralEarnings.toFixed(2)}`;
+
+                totalReferralsDisplay.textContent = state.referrals;
+                referralCountDisplay.textContent = state.referrals;
+                
+                withdrawBtn.disabled = state.balance < MIN_WITHDRAWAL;
+                if(withdrawBtn.disabled) {
+                    withdrawBtn.textContent = `Need $${MIN_WITHDRAWAL.toFixed(2)} to Withdraw`;
+                } else {
+                    withdrawBtn.textContent = `Withdraw $${MIN_WITHDRAWAL.toFixed(2)}`;
+                }
+            };
+            
+            const showPage = (pageId) => {
+                pages.forEach(page => page.classList.toggle('active', page.id === pageId));
+                navButtons.forEach(button => button.classList.toggle('active', button.dataset.page === pageId));
+            };
+
+            // --- SECTION: CORE APP LOGIC ---
+
+            // বিজ্ঞাপন থেকে আয় করার ফাংশন
+            const earnFromAd = () => {
+                try {
+                    // বাটনটি নিষ্ক্রিয় করুন যাতে ব্যবহারকারী স্প্যাম করতে না পারে
+                    earnMoneyBtn.disabled = true;
+                    earnMoneyBtn.textContent = 'Loading Ad...';
+
+                    // Monetag ad ফাংশন কল করুন
+                    if (typeof show_9727606 === 'function') {
+                        show_9727606();
+                        
+                        // বিজ্ঞাপন দেখানোর পর ব্যালেন্স যোগ করুন
+                        state.balance += EARN_PER_AD;
+                        saveState();
+                        updateUI();
+                        
+                        // ব্যবহারকারীকে ফিডব্যাক দিন
+                        tg.HapticFeedback.notificationOccurred('success');
+                        // একটি ছোট alert এর পরিবর্তে console এ লগ করা ভালো
+                        console.log(`Earned $${EARN_PER_AD}! New balance: $${state.balance.toFixed(4)}.`);
+                    } else {
+                        throw new Error("Monetag SDK function not found.");
+                    }
+                } catch (error) {
+                    console.error("Ad service error:", error);
+                    alert("Ad service is currently unavailable. Please try again later.");
+                } finally {
+                    // এক সেকেন্ড পরে বাটনটি আবার সক্রিয় করুন
+                    setTimeout(() => {
+                        earnMoneyBtn.disabled = false;
+                        earnMoneyBtn.textContent = '💰 Earn Money';
+                    }, 1000);
+                }
+            };
+            
+            // টাকা তোলার অনুরোধ পাঠানোর ফাংশন
+            const handleWithdrawal = () => {
+                if (state.balance >= MIN_WITHDRAWAL) {
+                    const amountToWithdraw = MIN_WITHDRAWAL;
+                    state.balance -= amountToWithdraw;
+                    saveState();
+                    updateUI();
+                    tg.HapticFeedback.notificationOccurred('success');
+                    
+                    // এখানে আপনার বটের কাছে টাকা তোলার অনুরোধ পাঠাতে হবে
+                    const dataToSend = JSON.stringify({
+                        type: 'withdrawal_request',
+                        amount: amountToWithdraw,
+                        userId: userId
+                    });
+                    tg.sendData(dataToSend);
+                    alert(`Withdrawal request for $${amountToWithdraw.toFixed(2)} has been sent. It will be processed shortly.`);
+
+                } else {
+                    tg.HapticFeedback.notificationOccurred('error');
+                    alert(`You need at least $${MIN_WITHDRAWAL.toFixed(2)} to withdraw.`);
+                }
+            };
+            
+            // ব্যবহারকারীর জন্য ইউনিক রেফারেল লিঙ্ক তৈরি করার ফাংশন
+            const generateReferralLink = () => {
+                if (userId && userId !== 'default_user') {
+                    const link = `https://t.me/${BOT_NAME}?start=ref_${userId}`;
+                    referralLinkInput.value = link;
+                } else {
+                    referralLinkInput.value = "Could not generate link. Please reopen.";
+                    copyLinkBtn.disabled = true;
+                }
+            };
+
+            // রেফারেল লিঙ্ক কপি করার ফাংশন
+            const copyReferralLink = () => {
+                referralLinkInput.select();
+                document.execCommand('copy');
+                copyLinkBtn.textContent = 'Copied!';
+                tg.HapticFeedback.notificationOccurred('success');
+                setTimeout(() => { copyLinkBtn.textContent = 'Copy'; }, 1500);
+            };
+
+            // নতুন ব্যবহারকারী রেফারেল লিঙ্ক দিয়ে এলে তা হ্যান্ডেল করার ফাংশন
+            const handleIncomingReferral = () => {
+                // state.referralProcessed ফ্ল্যাগ চেক করে নিশ্চিত করা হচ্ছে যে এই কাজটি শুধু একবারই হবে।
+                if (state.referralProcessed) {
+                    return;
+                }
+
+                const startParam = tg.initDataUnsafe.start_param;
+                // যদি start_param থাকে এবং 'ref_' দিয়ে শুরু হয়
+                if (startParam && startParam.startsWith('ref_')) {
+                    const referrerId = startParam.split('_')[1];
+                    
+                    // ব্যবহারকারী নিজেকে রেফার করতে পারবে না
+                    if (referrerId && referrerId !== String(userId)) {
+                        // **সবচেয়ে গুরুত্বপূর্ণ অংশ**
+                        // এখানে আমরা বটের কাছে ডাটা পাঠাচ্ছি।
+                        // আপনার বটের কোড এই ডাটা গ্রহণ করে referrerId-এর অ্যাকাউন্টে বোনাস যোগ করবে।
+                        const dataToSend = JSON.stringify({
+                            type: 'new_referral',
+                            referrerId: referrerId,
+                            newUserId: userId
+                        });
+                        tg.sendData(dataToSend);
+
+                        // এই ব্যবহারকারীর জন্য রেফারেল প্রসেস সম্পন্ন হয়েছে বলে মার্ক করুন
+                        state.referralProcessed = true;
+                        saveState();
+                        
+                        console.log(`Referral detected. Referrer ID: ${referrerId}. Data sent to bot.`);
+                    }
+                }
+            };
+
+
+            // --- SECTION: EVENT LISTENERS ---
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => showPage(button.dataset.page));
+            });
+            earnMoneyBtn.addEventListener('click', earnFromAd);
+            withdrawBtn.addEventListener('click', handleWithdrawal);
+            copyLinkBtn.addEventListener('click', copyReferralLink);
+
+
+            // --- SECTION: INITIALIZATION ---
+            const initializeApp = () => {
+                loadState(); // প্রথমে ইউজারের ডাটা লোড করুন
+                handleIncomingReferral(); // নতুন রেফারেল আছে কিনা চেক করুন
+                generateReferralLink(); // রেফারেল লিঙ্ক তৈরি করুন
+                updateUI(); // UI আপডেট করুন
+                showPage('home-page');
+            };
+            
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
